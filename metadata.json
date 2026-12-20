@@ -1,0 +1,6 @@
+{
+  "name": "صِيغَة — ذكاء اصطناعي للملفات",
+  "description": "منصة ذكاء اصطناعي متخصصة في الملفات فقط: تحويل الصيغ، التعديل الحر على المحتوى، الدمج، الاستخراج، وتنفيذ أي طلب على ملفاتك.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

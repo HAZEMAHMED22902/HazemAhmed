@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>صِيغَة — ذكاء اصطناعي للملفات</title>
+    <meta name="description" content="منصة ذكاء اصطناعي متخصصة في الملفات فقط: تحويل الصيغ، التعديل الحر على المحتوى، الدمج، الاستخراج، وتنفيذ أي طلب على ملفاتك." />
+    <meta property="og:title" content="صِيغَة — ذكاء اصطناعي للملفات" />
+    <meta property="og:description" content="منصة ذكاء اصطناعي متخصصة في الملفات فقط: تحويل الصيغ، التعديل الحر على المحتوى، الدمج، الاستخراج، وتنفيذ أي طلب على ملفاتك." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div id="app" class="app-shell">
+      <!-- Top Bar -->
+      <header class="topbar">
+        <div class="topbar-inner">
+          <button type="button" id="brandBtn" class="brand-wordmark">صِيغَة</button>
+
+          <nav class="nav-desktop" aria-label="Main navigation">
+            <button type="button" class="nav-link active" data-view="workspace" data-i18n="navWorkspace">مساحة العمل</button>
+            <button type="button" class="nav-link" data-view="tools" data-i18n="navTools">أدوات التحويل</button>
+            <button type="button" class="nav-link" data-view="history" data-i18n="navHistory">السجل</button>
+            <button type="button" class="nav-link" data-view="formats" data-i18n="navFormats">الصيغ المدعومة</button>
+          </nav>
+
+          <div class="topbar-actions">
+            <button type="button" id="langToggleBtn" class="btn-outline btn-sm">EN</button>
+            <button type="button" id="newFilesBtn" class="btn-primary btn-sm" data-i18n="newFiles">ملفات جديدة</button>
+          </div>
+        </div>
+
+        <nav class="nav-mobile" aria-label="Mobile navigation">
+          <button type="button" class="nav-mobile-link active" data-view="workspace" data-i18n="navWorkspace">مساحة العمل</button>
+          <button type="button" class="nav-mobile-link" data-view="tools" data-i18n="navTools">أدوات التحويل</button>
+          <button type="button" class="nav-mobile-link" data-view="history" data-i18n="navHistory">السجل</button>
+          <button type="button" class="nav-mobile-link" data-view="formats" data-i18n="navFormats">الصيغ المدعومة</button>
+        </nav>
+      </header>
+
+      <input type="file" id="globalFileInput" multiple hidden />
+
+      <!-- Full-page drag overlay -->
+      <div id="dragOverlay" class="drag-overlay hidden">
+        <div class="drag-overlay-box">
+          <p class="drag-title" data-i18n="dragTitle">أفلت ملفاتك هنا لإضافتها</p>
+          <p class="drag-sub" data-i18n="dragSub">PDF · Word · Excel · CSV · JSON · صور · صوت · كود · ZIP</p>
+        </div>
+      </div>
+
+      <!-- Main Views -->
+      <main class="main-content">
+        <!-- WORKSPACE VIEW -->
+        <section id="view-workspace" class="view-section">
+          <!-- Landing Empty State -->
+          <div id="workspaceLanding" class="landing-wrap">
+            <div class="landing-hero">
+              <h1 data-i18n="heroTitle">عدّل وحوّل أي ملف بطلب واحد</h1>
+              <p data-i18n="heroSub">مساحة عمل ذكاء اصطناعي مخصصة للملفات فقط. ارفع ملفاتك واكتب ما تريده بالضبط — تحويل الصيغة، تعديل المحتوى، الدمج، الاستخراج، التنظيف أو الترجمة.</p>
+            </div>
+
+            <div class="composer-card">
+              <button type="button" id="landingDropBtn" class="dropzone-area">
+                <span class="dropzone-icon" aria-hidden="true">↑</span>
+                <span class="dropzone-title" data-i18n="dropTitle">اسحب الملفات إلى هنا أو اضغط لاختيارها</span>
+                <span class="dropzone-sub" data-i18n="dropSub">PDF · Word · Excel · CSV · JSON · صور · صوت · كود · ZIP — حتى 8 ملفات (15 ميجابايت للملف)</span>
+              </button>
+
+              <div class="composer-body">
+                <textarea id="landingPromptInput" rows="3" class="textarea" data-i18n-placeholder="landingPlaceholder" placeholder="أو اكتب هنا مباشرة ما تريد إنشاءه أو تعديله..."></textarea>
+                <div class="composer-footer">
+                  <div class="format-select-row">
+                    <label for="landingFormatSelect" class="label-inline" data-i18n="outputFormatLabel">الصيغة الناتجة:</label>
+                    <select id="landingFormatSelect" class="select-input"></select>
+                  </div>
+                  <button type="button" id="landingRunBtn" class="btn-primary" data-i18n="executeBtn">تنفيذ الطلب</button>
+                </div>
+                <div id="landingError" class="alert-error hidden"></div>
+              </div>
+            </div>
+
+            <div id="landingQuickPrompts" class="quick-prompts-center"></div>
+
+            <div class="features-row">
+              <div>
+                <h2 data-i18n="feature1Title">تحويل وتعديل شامل</h2>
+                <p data-i18n="feature1Desc">ارفع مستند Word أو Excel أو PDF أو صورة أو كود واطلب أي تعديل أو تحويل بصيغة أخرى.</p>
+              </div>
+              <div>
+                <h2 data-i18n="feature2Title">ملفات حقيقية جاهزة</h2>
+                <p data-i18n="feature2Desc">يُنتج ملفات DOCX و XLSX و CSV و JSON و ZIP و PDF فعلية جاهزة للتحميل المباشر أو الطباعة.</p>
+              </div>
+              <div>
+                <h2 data-i18n="feature3Title">تحويل فوري بدون انتظار</h2>
+                <p>
+                  <span data-i18n="feature3Prefix">استخدم </span>
+                  <button type="button" id="goToToolsLink" class="inline-link" data-i18n="feature3Link">أدوات التحويل المباشر</button>
+                  <span data-i18n="feature3Suffix"> لتحويل الصور ودمج ملفات PDF والبيانات وفك ضغط ZIP فوراً.</span>
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Active Two-Pane File Studio -->
+          <div id="workspaceStudio" class="studio-wrap hidden">
+            <aside class="studio-sidebar">
+              <div class="panel">
+                <div class="panel-header">
+                  <span id="attachedFilesCount" class="panel-title">الملفات المرفقة (0)</span>
+                  <button type="button" id="studioAddFileBtn" class="text-btn-accent" data-i18n="addFile">+ إضافة ملف</button>
+                </div>
+                <div id="inputFilesList" class="file-list"></div>
+              </div>
+
+              <div class="panel panel-pad stack-sm">
+                <div class="flex-between">
+                  <label for="studioFormatSelect" class="panel-title" data-i18n="convertTo">تحويل إلى صيغة</label>
+                  <select id="studioFormatSelect" class="select-input select-sm"></select>
+                </div>
+
+                <textarea id="studioPromptInput" rows="4" class="textarea textarea-muted" data-i18n-placeholder="studioPlaceholder" placeholder="اكتب أي طلب تريده على الملفات..."></textarea>
+
+                <button type="button" id="studioRunBtn" class="btn-primary btn-full" data-i18n="executeBtn">تنفيذ الطلب</button>
+                <div id="studioError" class="alert-error hidden"></div>
+
+                <div class="divider-top stack-xs">
+                  <p class="muted-label" data-i18n="quickSuggestions">اقتراحات سريعة</p>
+                  <div id="studioQuickPrompts" class="stack-xs"></div>
+                </div>
+              </div>
+
+              <div id="sessionThreadPanel" class="panel hidden">
+                <div class="panel-header">
+                  <span class="panel-title" data-i18n="sessionHistory">سجل الطلبات الحالية</span>
+                  <button type="button" id="resetSessionBtn" class="text-btn-muted" data-i18n="newSession">جلسة جديدة</button>
+                </div>
+                <div id="sessionThreadList" class="thread-list"></div>
+              </div>
+            </aside>
+
+            <section class="studio-canvas panel">
+              <div class="canvas-toolbar">
+                <div class="segmented-tabs" id="previewTabs">
+                  <button type="button" class="seg-tab active" data-tab="preview" data-i18n="tabPreview">المعاينة</button>
+                  <button type="button" class="seg-tab" data-tab="raw" data-i18n="tabRaw">المحتوى والتحرير</button>
+                  <button type="button" class="seg-tab" data-tab="diff" data-i18n="tabDiff">المقارنة</button>
+                  <button type="button" class="seg-tab" data-tab="original" data-i18n="tabOriginal">الملف الأصلي</button>
+                </div>
+                <div id="outputActions" class="output-actions hidden">
+                  <button type="button" id="copyOutputBtn" class="btn-outline btn-sm" data-i18n="copy">نسخ</button>
+                  <button type="button" id="chainOutputBtn" class="btn-outline btn-sm" data-i18n="continueEditing">متابعة التعديل</button>
+                  <button type="button" id="downloadAllZipBtn" class="btn-outline btn-sm hidden">ZIP</button>
+                  <button type="button" id="downloadOutputBtn" class="btn-primary btn-sm">تحميل</button>
+                </div>
+              </div>
+
+              <div id="multiFileBar" class="multi-file-bar hidden"></div>
+              <div id="outputMetaBar" class="meta-bar hidden"></div>
+              <div id="previewBody" class="canvas-body"></div>
+            </section>
+          </div>
+        </section>
+
+        <!-- DIRECT TOOLS VIEW -->
+        <section id="view-tools" class="view-section hidden">
+          <div class="page-wrap">
+            <div class="page-header">
+              <h1 data-i18n="toolsTitle">أدوات التحويل المباشر</h1>
+              <p data-i18n="toolsSub">14 أداة تحويل ومعالجة فورية للملفات — مع إمكانية إرسال أي ملف لمساحة الذكاء الاصطناعي للتعديل الحر.</p>
+            </div>
+
+            <div class="tools-layout">
+              <aside id="toolsDirectory" class="panel panel-pad-sm tools-sidebar"></aside>
+              <div class="tools-workspace">
+                <section id="toolControlsPanel" class="panel panel-pad stack-md"></section>
+                <section id="toolOutputPanel" class="panel panel-pad tool-output"></section>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- HISTORY VIEW -->
+        <section id="view-history" class="view-section hidden">
+          <div class="page-wrap-narrow">
+            <div class="page-header flex-between-end">
+              <div>
+                <h1 data-i18n="historyTitle">سجل العمليات</h1>
+                <p data-i18n="historySub">يُحفظ محلياً في متصفحك لإعادة الوصول إلى آخر ملفاتك ومعالجاتك بسرعة.</p>
+              </div>
+              <button type="button" id="clearHistoryBtn" class="btn-danger-outline btn-sm hidden" data-i18n="clearHistory">مسح السجل</button>
+            </div>
+
+            <div class="history-filters">
+              <input type="text" id="historySearchInput" class="input-text" data-i18n-placeholder="searchHistory" placeholder="بحث باسم الملف أو الطلب..." />
+              <div class="segmented-tabs" id="historyFilterTabs">
+                <button type="button" class="seg-tab active" data-filter="all" data-i18n="filterAll">الكل</button>
+                <button type="button" class="seg-tab" data-filter="ai" data-i18n="filterAi">ذكاء اصطناعي</button>
+                <button type="button" class="seg-tab" data-filter="direct" data-i18n="filterDirect">تحويل مباشر</button>
+              </div>
+            </div>
+
+            <div id="historyContent"></div>
+          </div>
+        </section>
+
+        <!-- SUPPORTED FORMATS VIEW -->
+        <section id="view-formats" class="view-section hidden">
+          <div class="page-wrap-narrow">
+            <div class="page-header">
+              <h1 data-i18n="formatsTitle">الصيغ المدعومة</h1>
+              <p data-i18n="formatsSub">تجمع منصة صِيغَة بين أدوات تحويل ثنائية فورية ومعالجة ذكية عبر الخادم للتعديل والتحويل الحر بين الصيغ.</p>
+            </div>
+            <div id="formatsTableWrap" class="table-card"></div>
+          </div>
+        </section>
+      </main>
+
+      <!-- Footer -->
+      <footer class="footer">
+        <div class="footer-inner">
+          <span class="footer-credit" data-i18n="footerCredit">هذا الموقع تم صنعه باستخدام حازم</span>
+          <span data-i18n="footerTag">صِيغَة · منصة ذكاء اصطناعي للملفات</span>
+        </div>
+      </footer>
+
+      <!-- Floating AI Support Chatbot -->
+      <div id="chatbotRoot" class="chatbot-root">
+        <section id="chatWindow" class="chat-window hidden" aria-label="Support Assistant">
+          <div class="chat-header">
+            <div>
+              <h2 data-i18n="chatTitle">مساعد الدعم الفني</h2>
+              <p data-i18n="chatSub">حل المشاكل ومساعدة استخدام صِيغَة</p>
+            </div>
+            <div class="chat-header-actions">
+              <button type="button" id="chatResetBtn" class="icon-btn" title="New conversation">↺</button>
+              <button type="button" id="chatCloseBtn" class="icon-btn" title="Close">✕</button>
+            </div>
+          </div>
+
+          <div id="chatMessages" class="chat-messages"></div>
+
+          <div class="chat-input-bar">
+            <textarea id="chatInput" rows="1" class="chat-textarea" data-i18n-placeholder="chatPlaceholder" placeholder="اكتب مشكلتك أو سؤالك..."></textarea>
+            <button type="button" id="chatSendBtn" class="btn-primary btn-icon" aria-label="Send">↑</button>
+          </div>
+        </section>
+
+        <button type="button" id="chatToggleBtn" class="chat-fab" aria-expanded="false">
+          <span aria-hidden="true">💬</span>
+          <span id="chatFabLabel" data-i18n="chatOpenBtn">مساعد الدعم</span>
+        </button>
+      </div>
+    </div>
+
+    <script src="/app.js"></script>
+  </body>
+</html>
